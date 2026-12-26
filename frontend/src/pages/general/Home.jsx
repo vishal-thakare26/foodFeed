@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 import '../../styles/reels.css'
 import ReelFeed from '../../components/ReelFeed'
 
 const Home = () => {
     const [videos, setVideos] = useState([])
+    const [loading, setLoading] = useState(true)
+    const navigate = useNavigate();
     // Autoplay behavior is handled inside ReelFeed
 
     useEffect(() => {
@@ -17,8 +20,18 @@ const Home = () => {
             })
             .catch((error) => {
                 console.error("Error fetching food items:", error.response ? error.response.data : error.message);
+                if (error.response && error.response.status === 401) {
+                    if (error.response.data.message === "User not found") {
+                        navigate("/create-food");
+                    } else {
+                        navigate("/user/login");
+                    }
+                }
             })
-    }, [])
+            .finally(() => {
+                setLoading(false)
+            })
+    }, [navigate])
 
     // Using local refs within ReelFeed; keeping map here for dependency parity if needed
 
@@ -58,6 +71,7 @@ const Home = () => {
             onLike={likeVideo}
             onSave={saveVideo}
             emptyMessage="No videos available."
+            isLoading={loading}
         />
     )
 }

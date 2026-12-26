@@ -7,7 +7,7 @@ import { Link } from 'react-router-dom'
 // - onLike: (item) => void | Promise<void>
 // - onSave: (item) => void | Promise<void>
 // - emptyMessage: string
-const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.' }) => {
+const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.', isLoading = false }) => {
   const videoRefs = useRef(new Map())
 
   useEffect(() => {
@@ -38,7 +38,13 @@ const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.' 
   return (
     <div className="reels-page">
       <div className="reels-feed" role="list">
-        {items.length === 0 && (
+        {isLoading && items.length === 0 && (
+          <div className="empty-state">
+            <p>Loading...</p>
+          </div>
+        )}
+
+        {!isLoading && items.length === 0 && (
           <div className="empty-state">
             <p>{emptyMessage}</p>
           </div>
@@ -96,6 +102,7 @@ const ReelFeed = ({ items = [], onLike, onSave, emptyMessage = 'No videos yet.' 
               </div>
 
               <div className="reel-content">
+                <h3 className="reel-title">{item.name}</h3>
                 <p className="reel-description" title={item.description}>{item.description}</p>
                 {item.foodPartner && (
                   <Link className="reel-btn" to={"/food-partner/" + item.foodPartner} aria-label="Visit store">Visit store</Link>

@@ -1,16 +1,20 @@
 import React, { useEffect, useState } from 'react'
 import '../../styles/reels.css'
 import axios from 'axios'
+import { useNavigate } from 'react-router-dom';
 import ReelFeed from '../../components/ReelFeed'
 
 const Saved = () => {
     const [ videos, setVideos ] = useState([])
+    const [ loading, setLoading ] = useState(true)
+    const navigate = useNavigate();
 
     useEffect(() => {
         axios.get("http://localhost:3000/api/food/save", { withCredentials: true })
             .then(response => {
                 const savedFoods = response.data.savedFoods.map((item) => ({
                     _id: item.food._id,
+                    name: item.food.name,
                     video: item.food.video,
                     description: item.food.description,
                     likeCount: item.food.likeCount || 0,
@@ -22,7 +26,16 @@ const Saved = () => {
                 }))
                 setVideos(savedFoods)
             })
-    }, [])
+            .catch(error => {
+                console.error("Error fetching saved foods:", error);
+                if (error.response && error.response.status === 401) {
+                    navigate('/user/login');
+                }
+            })
+            .finally(() => {
+                setLoading(false)
+            })
+    }, [navigate])
 
     const removeSaved = async (item) => {
         try {
@@ -52,6 +65,7 @@ const Saved = () => {
             onLike={likeVideo}
             onSave={removeSaved}
             emptyMessage="No saved videos yet."
+            isLoading={loading}
         />
     )
 }
